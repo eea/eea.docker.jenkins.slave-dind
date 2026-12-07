@@ -9,7 +9,7 @@ This image is generic, thus you can obviously re-use it within your non-related 
 ## Supported tags and respective Dockerfile links
 
 - [`:latest`  (*Dockerfile*)](https://github.com/eea/eea.docker.jenkins.slave-dind/blob/master/Dockerfile)
-- [`:29.6.1-1254` (*Dockerfile*)](https://github.com/eea/eea.docker.jenkins.slave/blob/29.6.1-1254/Dockerfile)
+- [`:29.6-1258` (*Dockerfile*)](https://github.com/eea/eea.docker.jenkins.slave/blob/29.6-1258/Dockerfile)
 
 See [older versions](https://github.com/eea/eea.docker.jenkins.slave-dind/releases)
 
@@ -60,6 +60,31 @@ You can also bind `/var/run/docker.sock` from host for more stable Jenkins Docke
              eeacms/jenkins-slave-dind:1.13
 
 See base image [eeacms/jenkins-slave](https://hub.docker.com/r/eeacms/jenkins-slave) for more options.
+
+## HTTP proxy
+
+Set `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` (or the lower case variants) on the container,
+and the same variables on the docker daemon so that image pulls and pushes use the proxy.
+On start, [proxy-setup.sh](proxy-setup.sh) also configures the tools that do not read them:
+
+| Tool | Configuration |
+|------|---------------|
+| docker client | `proxies` in `.docker/config.json`; the proxy is passed as build args to `docker build` RUN steps and as env vars to `docker run` containers |
+| maven | `<proxies>` in `.m2/settings.xml` |
+| java (swarm agent, Jenkins tool installers, sonar-scanner, maven plugins, tests) | `-Dhttp(s).proxyHost/Port` and `-Dhttp.nonProxyHosts` in `JAVA_TOOL_OPTIONS` |
+| yarn 2+ | `YARN_HTTP_PROXY`, `YARN_HTTPS_PROXY` |
+| buildx `multiarch-builder` | `--driver-opt env.http_proxy/https_proxy/no_proxy` |
+
+The files are written in `/root`, `/var/jenkins_home/worker` and `/var/jenkins_home`.
+
+`NO_PROXY` should contain the cluster-internal names, the docker networks
+(`172.16.0.0/12`) and the short names test containers use to reach each other
+(e.g. `plone`, `backend`, `frontend`). CIDR ranges are not supported by Java and are left out
+of `http.nonProxyHosts`.
+
+Not covered: builders created by pipelines with `docker buildx create` need their own
+`--driver-opt env.http_proxy=...`, and pipelines that set `-e no_proxy=...` on `docker run`
+replace the value from `config.json`.
 
 ## Clair-scanner usage
 

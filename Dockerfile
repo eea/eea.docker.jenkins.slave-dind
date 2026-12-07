@@ -1,4 +1,4 @@
-FROM eeacms/jenkins-slave:1254-1
+FROM eeacms/jenkins-slave:1258
 
 ENV DOCKER_VERSION=5:29.6.1 \
     DOCKER_COMPOSE_VERSION=v2.40.3 \
@@ -34,10 +34,11 @@ RUN apt-get update \
  && helm repo add "stable" "https://charts.helm.sh/stable" --force-update
     
     
-USER ROOT
+USER root
 
 COPY ini/settings.xml.j2 /tmp/settings.xml.j2
-COPY scripts/scan_catalog_entry.sh docker-entrypoint-dind.sh /
+COPY ini/settings-proxy.xml.j2 /tmp/settings-proxy.xml.j2
+COPY scripts/scan_catalog_entry.sh docker-entrypoint-dind.sh proxy-setup.sh /
 
 ENTRYPOINT ["tini", "--", "/docker-entrypoint-dind.sh"]
 CMD ["java", "-jar", "/bin/swarm-client.jar"]

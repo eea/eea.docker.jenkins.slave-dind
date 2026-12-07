@@ -1,5 +1,16 @@
 # Changelog
 
+## 29.6-1258 (2026-12-07)
+
+- Upgrade to swarm-client 1258.vda_14ddda_0613
+- Use the HTTP_PROXY / HTTPS_PROXY / NO_PROXY environment everywhere: docker client
+  `config.json` proxies (docker build RUN steps, docker run containers), maven `settings.xml`
+  `<proxies>`, `JAVA_TOOL_OPTIONS`, `YARN_HTTP(S)_PROXY` and the `multiarch-builder` buildx builder
+- Write the maven proxy settings in the homes used at runtime (`/var/jenkins_home/worker`, `/var/jenkins_home`)
+- Wait for the docker daemon before `docker login`, pass the password with `--password-stdin`
+- Fix the `multiarch-builder` existence check, the builder was never created
+- Fix `USER ROOT` (invalid user) in Dockerfile
+
 ## 29.6.1-1254-1 (2026-08-04)
 
 - Install and use tini to start
