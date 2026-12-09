@@ -1,5 +1,11 @@
 # Changelog
 
+## 29.6-1258-1 (2026-12-09)
+
+- Add transparent proxy sidecar (`/transparent-proxy.sh`): TCP 80/443 from the dind docker networks
+  (docker build RUN steps, docker run containers, buildx builders) goes through the proxy, also for
+  tools that ignore HTTP(S)_PROXY (corepack, yarn 2+, node fetch)
+
 ## 29.6-1258 (2026-12-07)
 
 - Upgrade to swarm-client 1258.vda_14ddda_0613

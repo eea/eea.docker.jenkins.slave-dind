@@ -72,7 +72,7 @@ On start, [proxy-setup.sh](proxy-setup.sh) also configures the tools that do not
 | docker client | `proxies` in `.docker/config.json`; the proxy is passed as build args to `docker build` RUN steps and as env vars to `docker run` containers |
 | maven | `<proxies>` in `.m2/settings.xml` |
 | java (swarm agent, Jenkins tool installers, sonar-scanner, maven plugins, tests) | `-Dhttp(s).proxyHost/Port` and `-Dhttp.nonProxyHosts` in `JAVA_TOOL_OPTIONS` |
-| yarn 2+ | `YARN_HTTP_PROXY`, `YARN_HTTPS_PROXY` |
+| yarn 2+ (on the agent; not inside `docker build`) | `YARN_HTTP_PROXY`, `YARN_HTTPS_PROXY` |
 | buildx `multiarch-builder` | `--driver-opt env.http_proxy/https_proxy/no_proxy` |
 
 The files are written in `/root`, `/var/jenkins_home/worker` and `/var/jenkins_home`.
@@ -82,9 +82,34 @@ The files are written in `/root`, `/var/jenkins_home/worker` and `/var/jenkins_h
 (e.g. `plone`, `backend`, `frontend`). CIDR ranges are not supported by Java and are left out
 of `http.nonProxyHosts`.
 
-Not covered: builders created by pipelines with `docker buildx create` need their own
-`--driver-opt env.http_proxy=...`, and pipelines that set `-e no_proxy=...` on `docker run`
-replace the value from `config.json`.
+Inside containers the proxy variables only help the tools that read them. Corepack, yarn 2+,
+node `fetch`, go and others ignore them; the transparent proxy below covers those.
+
+### Transparent proxy for docker builds and test containers
+
+[transparent-proxy.sh](transparent-proxy.sh) runs as a sidecar in the jenkins-slave pod
+(same network namespace as the dind daemon, `NET_ADMIN` capability; the `jenkins-slave` Helm
+chart adds it when a proxy is set):
+
+    command: ["tini", "--", "/transparent-proxy.sh"]
+
+It redirects TCP 80 and 443 that leaves the docker networks (`docker0`, `br-*`: `docker build`
+RUN steps, `docker run` containers, buildx builders) for a public address to
+[transparent-proxy.py](transparent-proxy.py), which sends it on through the proxy:
+
+* HTTPS: `CONNECT <host>:443` with the host name from the TLS ClientHello (SNI); nothing is
+  decrypted, the proxy sees and filters the real host name.
+* HTTP: the request is rewritten to proxy form (`GET http://host/path`).
+
+Private, loopback and link-local addresses (and so the proxy itself) are not redirected; hosts
+in `NO_PROXY` are connected to directly. Refused requests are logged by the sidecar
+(`TRANSPARENT_PROXY_LOG=all` logs every connection). Stopping the sidecar removes its iptables
+rules.
+
+Not covered: other ports (e.g. ssh 22, git 9418), HTTPS to bare IP addresses (no host name in
+the TLS handshake, the proxy gets `CONNECT <ip>:443`) and QUIC (UDP 443; clients fall back to TCP).
+
+Pipelines that set `-e no_proxy=...` on `docker run` replace the value from `config.json`.
 
 ## Clair-scanner usage
 

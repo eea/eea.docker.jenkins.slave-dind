@@ -38,7 +38,7 @@ USER root
 
 COPY ini/settings.xml.j2 /tmp/settings.xml.j2
 COPY ini/settings-proxy.xml.j2 /tmp/settings-proxy.xml.j2
-COPY scripts/scan_catalog_entry.sh docker-entrypoint-dind.sh proxy-setup.sh /
+COPY scripts/scan_catalog_entry.sh docker-entrypoint-dind.sh proxy-setup.sh transparent-proxy.sh transparent-proxy.py /
 
 ENTRYPOINT ["tini", "--", "/docker-entrypoint-dind.sh"]
 CMD ["java", "-jar", "/bin/swarm-client.jar"]
