@@ -9,7 +9,7 @@ This image is generic, thus you can obviously re-use it within your non-related 
 ## Supported tags and respective Dockerfile links
 
 - [`:latest`  (*Dockerfile*)](https://github.com/eea/eea.docker.jenkins.slave-dind/blob/master/Dockerfile)
-- [`:29.6-1258` (*Dockerfile*)](https://github.com/eea/eea.docker.jenkins.slave/blob/29.6-1258/Dockerfile)
+- [`:29.6-1258-2` (*Dockerfile*)](https://github.com/eea/eea.docker.jenkins.slave/blob/29.6-1258-2/Dockerfile)
 
 See [older versions](https://github.com/eea/eea.docker.jenkins.slave-dind/releases)
 
@@ -141,7 +141,10 @@ Example:
 
 * `DOCKER_HOST` Docker engine server `address:port` to be used to run Docker related jobs
 * `JENKINS_USER` jenkins user to be used to connect slaves to Jenkins master. Make sure that this user has the proper rights to connect slaves and run jenkins jobs.
-* `JENKINS_PASS` jenkins user password
+* `JENKINS_PASS` jenkins user password. Also used by maven as the GitHub Packages token (server `github`,
+  `https://maven.pkg.github.com/eea/maven-repo`) through `${env.JENKINS_USER}` / `${env.JENKINS_PASS}`
+  in `.m2/settings.xml`, so it must be a GitHub token of `JENKINS_USER` that can read the `eea` packages.
+  Rotating it changes both the agent login and maven access.
 * `JAVA_OPTS` You might need to customize the JVM running Jenkins slave, typically to pass system properties or tweak heap memory settings. Use JAVA_OPTS environment variable for this purpose.
 * `JENKINS_NAME` Name of the slave
 * `JENKINS_DESCRIPTION` Description to be put on the slave

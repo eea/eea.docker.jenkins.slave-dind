@@ -4,4 +4,13 @@
 
   <!-- PROXIES -->
 
+  <servers>
+    <!-- GitHub Packages; maven reads ${env.*} when it runs, so the token is not written here -->
+    <server>
+      <id>github</id>
+      <username>${env.JENKINS_USER}</username>
+      <password>${env.JENKINS_PASS}</password>
+    </server>
+  </servers>
+
 </settings>

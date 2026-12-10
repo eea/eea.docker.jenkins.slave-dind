@@ -27,6 +27,12 @@
   <!-- PROXIES -->
 
   <servers>
+    <!-- GitHub Packages (eea/maven-repo); maven reads ${env.*} when it runs, so the token is not written here -->
+    <server>
+      <id>github</id>
+      <username>${env.JENKINS_USER}</username>
+      <password>${env.JENKINS_PASS}</password>
+    </server>
     <server>
       <id>docker.io</id>
       <username>{{ DOCKERHUB_USER }}</username>

@@ -1,5 +1,12 @@
 # Changelog
 
+## 29.6-1258-2 (2026-12-10)
+
+- Maven `settings.xml`: add the `github` server for GitHub Packages (`eea/maven-repo`), authenticated with
+  `${env.JENKINS_USER}` / `${env.JENKINS_PASS}` (read by maven at runtime, the token is not written to disk);
+  without it maven got `401 Unauthorized` once the local `~/.m2` cache was gone
+- Always write `/root/.m2/settings.xml`; when DockerHub credentials are unset only the `docker.io` server is dropped
+
 ## 29.6-1258-1 (2026-12-09)
 
 - Add transparent proxy sidecar (`/transparent-proxy.sh`): TCP 80/443 from the dind docker networks

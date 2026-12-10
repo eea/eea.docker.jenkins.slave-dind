@@ -32,7 +32,8 @@ fi
 . /proxy-setup.sh
 
 # render a maven settings.xml: $1 template, $2 destination
-# docker.io credentials are filled in when set, the <servers> block is dropped otherwise
+# docker.io credentials are filled in when set, the docker.io <server> is dropped otherwise;
+# the github <server> stays: maven reads JENKINS_USER / JENKINS_PASS from the env when it runs
 render_maven_settings() {
   mkdir -p "$(dirname "$2")"
   MAVEN_PROXIES_XML="$MAVEN_PROXIES_XML" python3 -I - "$1" "$2" <<'EOF'
@@ -43,7 +44,7 @@ user, password = os.environ.get('DOCKERHUB_USER', ''), os.environ.get('DOCKERHUB
 if user and password:
     tpl = tpl.replace('{{ DOCKERHUB_USER }}', escape(user)).replace('{{ DOCKERHUB_PASS }}', escape(password))
 else:
-    tpl = re.sub(r'\n\s*<servers>.*?</servers>', '', tpl, flags=re.S)
+    tpl = re.sub(r'\n\s*<server>\s*<id>docker\.io</id>.*?</server>', '', tpl, flags=re.S)
 tpl = tpl.replace('  <!-- PROXIES -->', os.environ.get('MAVEN_PROXIES_XML', ''))
 with open(sys.argv[2], 'w') as f:
     f.write(tpl)
@@ -51,10 +52,8 @@ EOF
   chmod 600 "$2"
 }
 
-# full EEA settings (github profile, docker.io server) in /root/.m2, as before
-if { [ -n "$DOCKERHUB_USER" ] && [ -n "$DOCKERHUB_PASS" ]; } || [ -n "$MAVEN_PROXIES_XML" ]; then
-  render_maven_settings /tmp/settings.xml.j2 /root/.m2/settings.xml
-fi
+# full EEA settings (github profile and server, docker.io server) in /root/.m2
+render_maven_settings /tmp/settings.xml.j2 /root/.m2/settings.xml
 
 # proxy only settings in the homes used by the build steps: root's home is
 # /var/jenkins_home/worker once docker-entrypoint.sh runs, jenkins' is /var/jenkins_home
