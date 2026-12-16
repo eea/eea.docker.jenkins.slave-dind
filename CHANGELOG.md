@@ -1,5 +1,11 @@
 # Changelog
 
+## 29.6-1258-3 (2026-12-17)
+
+- Register arm64 emulation (QEMU, `binfmt_misc`) on start with `$BINFMT_IMAGE`
+  (default `tonistiigi/binfmt:qemu-v10.2.3`), so multi-arch (`linux/amd64,linux/arm64`) buildx builds
+  work without each Jenkinsfile installing it; a failure only logs a warning
+
 ## 29.6-1258-2 (2026-12-10)
 
 - Maven `settings.xml`: add the `github` server for GitHub Packages (`eea/maven-repo`), authenticated with

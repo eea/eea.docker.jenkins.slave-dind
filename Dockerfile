@@ -5,7 +5,8 @@ ENV DOCKER_VERSION=5:29.6.1 \
     DOCKER_COMPOSE_MD5=925fbc4c1d7e44571759c83f68a2adf0 \
     RANCHER_CLI_VERSION=v0.6.14 \
     KUBE_VERSION=1.21.14 \
-    HELM_VERSION=3.6.3 
+    HELM_VERSION=3.6.3 \
+    BINFMT_IMAGE=tonistiigi/binfmt:qemu-v10.2.3
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends gpg-agent apt-transport-https ca-certificates software-properties-common acl \

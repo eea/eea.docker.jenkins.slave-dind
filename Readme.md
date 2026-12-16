@@ -61,6 +61,16 @@ You can also bind `/var/run/docker.sock` from host for more stable Jenkins Docke
 
 See base image [eeacms/jenkins-slave](https://hub.docker.com/r/eeacms/jenkins-slave) for more options.
 
+## Multi-arch builds
+
+On start the entrypoint registers arm64 emulation (QEMU in `binfmt_misc`) by running
+`$BINFMT_IMAGE --install arm64` (default `tonistiigi/binfmt:qemu-v10.2.3`) on the dind daemon,
+and creates the `multiarch-builder` buildx builder. Jenkinsfiles can then build
+`--platform linux/amd64,linux/arm64` with a `docker-container` buildx builder without installing
+QEMU themselves. The registration is kernel-wide on the host and lasts until it reboots; if it
+fails, the agent still starts with a warning in its log and only arm64 builds fail
+(`exec format error`).
+
 ## HTTP proxy
 
 Set `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` (or the lower case variants) on the container,

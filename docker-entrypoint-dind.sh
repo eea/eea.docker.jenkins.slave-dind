@@ -64,6 +64,13 @@ if [ -n "$MAVEN_PROXIES_XML" ]; then
   done
 fi
 
+# arm64 emulation (QEMU in binfmt_misc) so multi-arch builds can run arm64 RUN steps.
+# Kernel-wide on the host, kept until it reboots (which restarts this pod); idempotent.
+# Runs on the privileged dind daemon. On failure the agent still starts: only arm64 builds fail.
+if ! timeout 300 docker run --privileged --rm "$BINFMT_IMAGE" --install arm64 >/dev/null; then
+  echo "WARNING: could not register arm64 emulation with $BINFMT_IMAGE, arm64 builds will fail" >&2
+fi
+
 # create builder if does not exist
 if ! docker buildx inspect multiarch-builder >/dev/null 2>&1; then
   docker buildx create --name multiarch-builder --driver docker-container "${BUILDX_PROXY_OPTS[@]}"
